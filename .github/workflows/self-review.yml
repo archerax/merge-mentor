@@ -1,10 +1,13 @@
 name: Self Review
 
+# Manual: add the `self-review` label to a pull request to run the review.
+# Pushes and new PRs do not trigger it; remove and re-add the label to review
+# the latest commits again.
+
 on:
   pull_request:
     types:
-      - opened
-      - synchronize
+      - labeled
 
 permissions:
   contents: read
@@ -17,7 +20,7 @@ concurrency:
 jobs:
   review:
     name: Review pull request
-    if: ${{ !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'renovate[bot]' }}
+    if: ${{ github.event.label.name == 'self-review' && !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'renovate[bot]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
